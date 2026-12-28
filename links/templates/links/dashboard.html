@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LNK | Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px;
+            color: #1e293b;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .header a {
+            background: #2563eb;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000d;
+        }
+
+        .card p {
+            color: #64748b;
+        }
+
+        .card h2 {
+            font-size: 30px;
+            margin: 10px 0;
+            color: #2563eb;
+        }
+
+        .table-container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th {
+            color: #475569;
+            background: #f8fafc;
+        }
+
+        td a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .active {
+            color: #16a34a;
+            font-weight: bold;
+        }
+
+        .expired {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .delete-btn {
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            padding: 9px 13px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .empty {
+            text-align: center;
+            color: #64748b;
+            padding: 30px;
+        }
+
+        @media(max-width: 900px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 500px) {
+            body {
+                padding: 15px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+
+    <div class="logo">LNK.</div>
+
+    <div style="display:flex; gap:10px; align-items:center;">
+
+        <span>Welcome, {{ request.user.username }}</span>
+
+        <a href="{% url 'home' %}">
+            + Create Short URL
+        </a>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+
+            <button type="submit" class="delete-btn">
+                Logout
+            </button>
+        </form>
+
+    </div>
+
+</div>
+<h1>Dashboard</h1>
+
+<p class="subtitle">
+    Manage and monitor your shortened URLs.
+</p>
+
+<div class="stats">
+
+    <div class="card">
+        <p>Total Links</p>
+        <h2>{{ total_links }}</h2>
+    </div>
+
+    <div class="card">
+        <p>Active Links</p>
+        <h2>{{ active_links }}</h2>
+    </div>
+
+    <div class="card">
+        <p>Expired Links</p>
+        <h2>{{ expired_links }}</h2>
+    </div>
+
+    <div class="card">
+        <p>Total Clicks</p>
+        <h2>{{ total_clicks }}</h2>
+    </div>
+
+</div>
+
+<div class="table-container">
+
+    <h2>All Shortened URLs</h2>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Short Code</th>
+                <th>Original URL</th>
+                <th>Clicks</th>
+                <th>Created</th>
+                <th>Expiry</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for url in urls %}
+
+            <tr>
+
+                <td>
+                    <a href="{% url 'redirect_url' url.short_code %}" target="_blank">
+                        {{ url.short_code }}
+                    </a>
+                </td>
+
+                <td>
+                    <a href="{{ url.original_url }}" target="_blank">
+                        {{ url.original_url|truncatechars:35 }}
+                    </a>
+                </td>
+
+                <td>{{ url.clicks }}</td>
+
+                <td>{{ url.created_at|date:"d M Y" }}</td>
+
+                <td>
+                    {% if url.expires_at %}
+                        {{ url.expires_at|date:"d M Y H:i" }}
+                    {% else %}
+                        Never
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if url.is_active %}
+                        <span class="active">Active</span>
+                    {% else %}
+                        <span class="expired">Expired</span>
+                    {% endif %}
+                </td>
+
+                <td>
+
+                    <form method="POST"
+                          action="{% url 'delete_url' url.short_code %}"
+                          onsubmit="return confirm('Are you sure you want to delete this URL?');">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="delete-btn">
+                            Delete
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="7" class="empty">
+                    No shortened URLs found. Create your first link!
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+</body>
+</html>

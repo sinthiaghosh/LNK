@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LNK | URL Shortener</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #dbeafe, #ede9fe);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 460px;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.12);
+        }
+
+        .logo {
+            font-size: 38px;
+            font-weight: bold;
+            color: #2563eb;
+            margin-bottom: 5px;
+        }
+
+        h1 {
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            font-weight: bold;
+            color: #334155;
+            margin-top: 18px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin-top: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 5px #c7d2fe;
+        }
+
+        button {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            padding: 13px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        .shorten-btn {
+            width: 100%;
+            margin-top: 25px;
+        }
+
+        .result {
+            margin-top: 28px;
+            background: #eff6ff;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #bfdbfe;
+        }
+
+        .result h3 {
+            color: #2563eb;
+        }
+
+        .copy-btn {
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .result a {
+            display: inline-block;
+            margin-top: 15px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .dashboard-btn {
+            display: inline-block;
+            margin-top: 25px;
+            color: #475569;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .dashboard-btn:hover {
+            color: #2563eb;
+        }
+
+        .footer {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 30px;
+        }
+
+        @media(max-width: 500px) {
+            .container {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">LNK.</div>
+
+    <h1>URL Shortener</h1>
+
+    <p class="subtitle">
+        Make your long links short and simple!
+    </p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <label>Original URL</label>
+
+        <input
+            type="url"
+            name="original_url"
+            placeholder="https://example.com/your-long-url"
+            required
+        >
+
+        <label>Expiry Date & Time (Optional)</label>
+
+        <input
+            type="datetime-local"
+            name="expires_at"
+            id="expiresAt"
+        >
+
+        <button type="submit" class="shorten-btn">
+            Shorten URL
+        </button>
+
+    </form>
+
+    {% if error %}
+        <div class="error">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    {% if short_url %}
+
+    <div class="result">
+
+        <h3>Your Short URL</h3>
+
+        <input
+            type="text"
+            id="shortLink"
+            value="{{ short_url }}"
+            readonly
+        >
+
+        <button class="copy-btn" onclick="copyURL()">
+            Copy URL
+        </button>
+
+        <br>
+
+        <a href="{{ short_url }}" target="_blank">
+            Open Short URL ↗
+        </a>
+
+    </div>
+
+    {% endif %}
+
+    <a href="{% url 'dashboard' %}" class="dashboard-btn">
+        📊 Manage Your Links →
+    </a>
+
+    <div class="footer">
+        LNK URL Shortener | Simple. Fast. Smart.
+    </div>
+
+</div>
+
+<script>
+
+function copyURL() {
+
+    var link = document.getElementById("shortLink");
+
+    navigator.clipboard.writeText(link.value)
+        .then(function() {
+            alert("URL Copied Successfully!");
+        })
+        .catch(function() {
+            link.select();
+            document.execCommand("copy");
+            alert("URL Copied Successfully!");
+        });
+
+}
+
+// Prevent selecting a past expiry date
+const expiryInput = document.getElementById("expiresAt");
+
+if (expiryInput) {
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+
+    expiryInput.min = now.toISOString().slice(0, 16);
+}
+
+</script>
+
+</body>
+</html>
