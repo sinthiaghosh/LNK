@@ -145,6 +145,39 @@
             font-size: 12px;
             margin-top: 30px;
         }
+        .account-nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.account-nav a {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.logout-btn {
+    background: #fee2e2;
+    color: #dc2626;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.logout-btn:hover {
+    background: #fecaca;
+}
+
+.account-nav form {
+    margin: 0;
+}
 
         @media(max-width: 500px) {
             .container {
@@ -159,6 +192,35 @@
 <div class="container">
 
     <div class="logo">LNK.</div>
+    <div class="account-nav">
+
+    {% if user.is_authenticated %}
+
+        <a href="{% url 'dashboard' %}">
+            Dashboard
+        </a>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+
+            <button type="submit" class="logout-btn">
+                Logout
+            </button>
+        </form>
+
+    {% else %}
+
+        <a href="{% url 'login' %}">
+            Login
+        </a>
+
+        <a href="{% url 'register' %}">
+            Register
+        </a>
+
+    {% endif %}
+
+</div>
 
     <h1>URL Shortener</h1>
 
