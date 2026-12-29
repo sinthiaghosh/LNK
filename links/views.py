@@ -12,7 +12,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate
 from django.contrib.auth import login as auth_login
 from django.contrib.auth import logout as auth_logout
-from django.contrib.auth.forms import UserCreationForm
+from .forms import RegistrationForm
 
 from django.core.validators import URLValidator
 from django.core.exceptions import ValidationError
@@ -233,7 +233,7 @@ def register(request):
 
     if request.method == 'POST':
 
-        form = UserCreationForm(request.POST)
+        form = RegistrationForm(request.POST)
 
         if form.is_valid():
 
@@ -245,12 +245,11 @@ def register(request):
 
     else:
 
-        form = UserCreationForm()
+        form = RegistrationForm()
 
     return render(request, 'links/register.html', {
         'form': form
     })
-
 
 # ==========================================
 # USER LOGIN

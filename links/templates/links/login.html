@@ -88,19 +88,26 @@
             type="text"
             name="username"
             placeholder="Enter Username"
+            autocomplete="username"
             required
-        >
+       >
 
         <input
             type="password"
             name="password"
             placeholder="Enter Password"
+            autocomplete="current-password"
             required
-        >
+  >
 
         <button type="submit">Login</button>
 
     </form>
+    <p>
+    <a href="{% url 'password_reset' %}">
+        Forgot Password?
+    </a>
+</p>
 
     <p>
         Don't have an account?
