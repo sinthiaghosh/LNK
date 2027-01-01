@@ -1,11 +1,30 @@
+# Python cache
 __pycache__/
 *.py[cod]
+*$py.class
+
+# Virtual environments
 venv/
 env/
 .venv/
+
+# Database files
 db.sqlite3
 *.sqlite3
+
+# Private backups
+data_backup.json
+db_backup_*.sqlite3
+
+# Environment variables and secrets
 .env
 .env.*
+!.env.example
+
+# IDE settings
 .vscode/
 .idea/
+
+# Django generated files
+staticfiles/
+media/
